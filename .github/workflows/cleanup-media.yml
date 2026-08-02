@@ -1,0 +1,22 @@
+name: FloodPing media cleanup
+
+# Runs daily at 03:00 UTC, hitting the deployed app's cleanup endpoint.
+# Requires two repo secrets (Settings → Secrets and variables → Actions):
+#   APP_URL      — e.g. https://your-floodping-domain.com
+#   CRON_SECRET  — must match the CRON_SECRET env var on your deployment
+#
+# You can also trigger it manually from the Actions tab (workflow_dispatch).
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call cleanup endpoint
+        run: |
+          curl -fsS -X POST "${{ secrets.APP_URL }}/api/cron/cleanup-media" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
